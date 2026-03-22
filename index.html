@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Harmonium Pro | 3-Octaves</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="startup-overlay" class="overlay">
+        <div class="overlay-content">
+            <h2>Harmonium Pro</h2>
+            <p>Experience the authentic, rich multi-reed sound of a traditional 3-octave Indian harmonium.</p>
+            <p style="font-size: 0.9em; color: #888; margin-bottom: 25px;">Ensure your device volume is up.</p>
+            <button id="start-btn">Click to Start Playing</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <h1>Harmonium Pro</h1>
+            <p>Play all 37 notes with your keyboard or mouse</p>
+        </header>
+
+        <div class="display-panel">
+            <div class="label">Now Playing</div>
+            <div id="note-display" class="note-output">...</div>
+        </div>
+
+        <div class="harmonium-body">
+            <div class="stops">
+                <div class="stop">
+                    <div class="pull-knob active" id="stop-bass"></div>
+                    <span class="stop-label">BASS (LOWER)</span>
+                </div>
+                <div class="stop">
+                    <div class="pull-knob active" id="stop-male"></div>
+                    <span class="stop-label">MALE (MIDDLE)</span>
+                </div>
+                <div class="stop">
+                    <div class="pull-knob" id="stop-tremolo"></div>
+                    <span class="stop-label">TREMOLO</span>
+                </div>
+            </div>
+
+            <div class="keyboard-wrapper">
+                <div class="keyboard">
+                    <div class="keys" id="harmonium-keys">
+                        <!-- Javascript will dynamically populate the 37 keys here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="brand">PRO SERIES HARMONIUM · 3 OCTAVES</div>
+        </div>
+        
+        <div class="keyboard-guide">
+            <h3>Computer Keyboard Mapping</h3>
+            <div class="guide-grid">
+                <div><span>Low (C3-B3)</span><br>Tab 1 q 2 w e 3 r 4 t 5 y</div>
+                <div><span>Mid (C4-B4)</span><br>u 6 i 7 o p 8 [ 9 ] 0 \</div>
+                <div><span>High (C5-C6)</span><br>a - s = d f z g x h c j k</div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
