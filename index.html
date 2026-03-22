@@ -17,10 +17,43 @@
         </div>
     </div>
 
+    <!-- Instructions Overlay -->
+    <div id="instructions-overlay" class="overlay" style="display: none; opacity: 0; transition: opacity 0.3s ease;">
+        <div class="overlay-content" style="max-width: 600px; text-align: left;">
+            <h2 style="text-align: center;">How to Play</h2>
+            <div style="color: #b0a0c0; line-height: 1.6; margin-top: 20px; font-size: 1rem;">
+                <h3 style="color: #a6c1ee; margin-bottom: 5px;">Playing the Keys</h3>
+                <p style="margin-bottom: 15px;">Use your mouse to click the onscreen keys, or type on your computer keyboard using the QWERTY mapping provided at the bottom of the screen.</p>
+                <h3 style="color: #a6c1ee; margin-bottom: 5px;">Selecting Instruments</h3>
+                <p style="margin-bottom: 15px;">Choose from 7 different distinct voices (Harmonium, Piano, Sitar, etc.) using the "Instrument" dropdown above the keyboard.</p>
+                <h3 style="color: #a6c1ee; margin-bottom: 5px;">Harmonium Stops</h3>
+                <p style="margin-bottom: 20px;">If <strong>Harmonium</strong> is selected, you can pull virtual stops (Bass, Male, Tremolo) to change the octave mixtures and add a bellows breathing effect. These controls are disabled for other instruments.</p>
+            </div>
+            <div style="text-align: center;">
+                <button id="close-instructions-btn" style="background: rgba(255,154,158,0.2); border: 1px solid #ff9a9e; color: #ff9a9e; padding: 0.8rem 2rem; border-radius: 30px; cursor: pointer; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 1rem; transition: all 0.2s;">Got it!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- How to Play Overlay -->
+    <div id="how-to-play-overlay" class="overlay" style="display: none; opacity: 0; transition: opacity 0.3s ease;">
+        <div class="overlay-content" style="max-width: 500px; text-align: center;">
+            <div class="modal-image-wrapper">
+                <div id="modal-icon" style="font-size: 6rem; margin-bottom: 10px; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.6));">🪗</div>
+            </div>
+            <h2 id="modal-title" style="margin-bottom: 15px; font-size: 2.2rem; text-transform: capitalize;">How to play Harmonium</h2>
+            <p id="modal-desc" style="color: #b0a0c0; line-height: 1.6; font-size: 1.15rem; margin-bottom: 30px;">
+                Pump the bellows at the back with one hand to push air through the internal brass reeds, while playing the keyboard with your other hand.
+            </p>
+            <button id="close-how-to-play-btn" style="background: linear-gradient(135deg, #a6c1ee 0%, #fbc2eb 100%); border: none; color: #1a1a2e; padding: 0.8rem 2.5rem; border-radius: 30px; cursor: pointer; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.1rem; transition: all 0.2s; box-shadow: 0 5px 15px rgba(166, 193, 238, 0.3);">Awesome!</button>
+        </div>
+    </div>
+
     <div class="app-container">
-        <header>
+        <header style="position: relative;">
             <h1>Harmonium Pro</h1>
             <p>Play all 37 notes with your keyboard or mouse</p>
+            <button id="open-instructions-btn" style="position: absolute; top: 0; right: 0; background: transparent; border: 1px solid rgba(166,193,238,0.5); color: #a6c1ee; padding: 0.5rem 1.2rem; border-radius: 20px; cursor: pointer; font-family: 'Outfit', sans-serif; transition: all 0.2s;">Instructions</button>
         </header>
 
         <div class="display-panel">
@@ -28,19 +61,42 @@
             <div id="note-display" class="note-output">...</div>
         </div>
 
-        <div class="harmonium-body">
-            <div class="stops">
-                <div class="stop">
-                    <div class="pull-knob active" id="stop-bass"></div>
-                    <span class="stop-label">BASS (LOWER)</span>
+        <div class="harmonium-body" id="instrument-body" data-theme="harmonium">
+            <div class="controls-toolbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding: 0 1rem; position: relative;">
+                <div class="instrument-selector" style="background: rgba(0, 0, 0, 0.4); padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(255, 154, 158, 0.3); box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); z-index: 2;">
+                    <label for="instrument" style="color: #ff9a9e; font-weight: 600; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase;">Instrument:</label>
+                    <select id="instrument" style="background: transparent; border: none; color: white; font-family: 'Outfit', sans-serif; font-size: 1.1rem; outline: none; margin-left: 10px; cursor: pointer; text-transform: capitalize;">
+                        <option value="harmonium" style="background: #201316;">Harmonium</option>
+                        <option value="piano" style="background: #201316;">Piano</option>
+                        <option value="casio" style="background: #201316;">Casio Synth</option>
+                        <option value="guitar" style="background: #201316;">Guitar</option>
+                        <option value="sitar" style="background: #201316;">Sitar</option>
+                        <option value="violin" style="background: #201316;">Violin</option>
+                        <option value="tabla" style="background: #201316;">Tabla</option>
+                    </select>
                 </div>
-                <div class="stop">
-                    <div class="pull-knob active" id="stop-male"></div>
-                    <span class="stop-label">MALE (MIDDLE)</span>
+                
+                <div class="stops" id="stops-container" style="position: absolute; left: 50%; transform: translateX(-50%); top: 0; z-index: 1;">
+                    <div class="stop">
+                        <div class="pull-knob active" id="stop-bass"></div>
+                        <span class="stop-label">BASS (LOWER)</span>
+                    </div>
+                    <div class="stop">
+                        <div class="pull-knob active" id="stop-male"></div>
+                        <span class="stop-label">MALE (MIDDLE)</span>
+                    </div>
+                    <div class="stop">
+                        <div class="pull-knob" id="stop-tremolo"></div>
+                        <span class="stop-label">TREMOLO</span>
+                    </div>
                 </div>
-                <div class="stop">
-                    <div class="pull-knob" id="stop-tremolo"></div>
-                    <span class="stop-label">TREMOLO</span>
+
+                <div id="instrument-info-btn" class="instrument-info-btn" style="display: flex; align-items: center; gap: 12px; cursor: pointer; background: rgba(0,0,0,0.5); padding: 5px 20px; border-radius: 40px; border: 1px solid rgba(166,193,238,0.4); box-shadow: 0 4px 15px rgba(0,0,0,0.4); transition: transform 0.2s, box-shadow 0.2s; z-index: 2;">
+                    <div id="info-icon" style="font-size: 2.2rem; filter: drop-shadow(0 2px 5px rgba(255,255,255,0.2)); line-height: 1;">🪗</div>
+                    <div style="display: flex; flex-direction: column; text-align: left; padding: 5px 0;">
+                        <span style="color: #a6c1ee; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">How to Play</span>
+                        <span id="info-instrument-name" style="color: #fff; font-size: 1.05rem; text-transform: capitalize; font-weight: 600;">Harmonium</span>
+                    </div>
                 </div>
             </div>
 
@@ -52,7 +108,7 @@
                 </div>
             </div>
             
-            <div class="brand">PRO SERIES HARMONIUM · 3 OCTAVES</div>
+            <div class="brand" id="brand-text">PRO SERIES HARMONIUM · 3 OCTAVES</div>
         </div>
         
         <div class="keyboard-guide">

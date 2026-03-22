@@ -11,6 +11,8 @@ const stops = {
     tremolo: false  // LFO effect simulating bellows pulsing
 };
 
+let currentInstrument = 'harmonium';
+
 // 3 Octaves (C3 to C6) = 37 keys total
 const NUM_KEYS = 37;
 const START_MIDI_NOTE = 48; // C3
@@ -140,8 +142,144 @@ document.getElementById('start-btn').addEventListener('click', () => {
         audioCtx.tremoloGain.connect(audioCtx.masterGain.gain);
         audioCtx.tremoloLfo.start();
         
+        // Listen for instrument change
+        const instrumentSelector = document.getElementById('instrument');
+        if (instrumentSelector) {
+            instrumentSelector.addEventListener('change', (e) => {
+                currentInstrument = e.target.value;
+                const stopsContainer = document.getElementById('stops-container');
+                const instrumentBody = document.getElementById('instrument-body');
+                const brandText = document.getElementById('brand-text');
+                
+                if (instrumentBody) {
+                    instrumentBody.setAttribute('data-theme', currentInstrument);
+                }
+                
+                const brandNames = {
+                    'harmonium': 'PRO SERIES HARMONIUM · 3 OCTAVES',
+                    'piano': 'GRAND STUDIO PIANO · 3 OCTAVES',
+                    'casio': 'CASIO RETRO SYNTH · 3 OCTAVES',
+                    'guitar': 'ACOUSTIC GUITAR · 3 OCTAVES',
+                    'sitar': 'CLASSICAL SITAR · 3 OCTAVES',
+                    'violin': 'ORCHESTRAL VIOLIN · 3 OCTAVES',
+                    'tabla': 'TRADITIONAL TABLA · 3 OCTAVES'
+                };
+                
+                if (brandText) {
+                    brandText.textContent = brandNames[currentInstrument] || 'DIGITAL INSTRUMENT · 3 OCTAVES';
+                }
+
+                if (stopsContainer) {
+                    if (currentInstrument === 'harmonium') {
+                        stopsContainer.style.opacity = '1';
+                        stopsContainer.style.display = 'flex';
+                        stopsContainer.style.pointerEvents = 'auto';
+                    } else {
+                        stopsContainer.style.opacity = '0';
+                        stopsContainer.style.display = 'none';
+                        stopsContainer.style.pointerEvents = 'none';
+                    }
+                }
+                
+                // Update the UI info icon and text
+                if (window.updateInstrumentInfo) {
+                    window.updateInstrumentInfo(currentInstrument);
+                }
+            });
+        }
+        
+        // Setup initial info
+        if (window.updateInstrumentInfo) {
+            window.updateInstrumentInfo(currentInstrument);
+        }
     }, 500);
 });
+
+// Instrument Info Data
+const instrumentDictionary = {
+    'harmonium': {
+        icon: '🪗',
+        desc: 'Pump the bellows at the back with one hand to push air through the internal brass reeds, while playing the keyboard with your other hand.'
+    },
+    'piano': {
+        icon: '🎹',
+        desc: 'Press the keys to trigger felt-covered hammers that strike steel strings inside the piano body, producing resonant acoustic sounds.'
+    },
+    'casio': {
+        icon: '🎛️',
+        desc: 'Press the electronic keys to trigger digital synthesized sounds. The Casio retro synth uses oscillators to create its classic 80s tone.'
+    },
+    'guitar': {
+        icon: '🎸',
+        desc: 'Pluck or strum the strings with your fingers or a pick. Use the keyboard to play individual string notes simulating an acoustic resonance.'
+    },
+    'sitar': {
+        icon: '🪕',
+        desc: 'Pluck the strings with a wire plectrum (mizrab) while pressing and pulling the strings on curved frets to slide notes.'
+    },
+    'violin': {
+        icon: '🎻',
+        desc: 'Draw the horsehair bow smoothly across the strings to create continuous vibration, while pressing the strings against the fingerboard.'
+    },
+    'tabla': {
+        icon: '🪘',
+        desc: 'Strike the drums with your fingers and palms. Use the right smaller drum (Dayan) for treble tones and the left larger drum (Bayan) for bass tones.'
+    }
+};
+
+window.updateInstrumentInfo = function(inst) {
+    const data = instrumentDictionary[inst];
+    if (!data) return;
+    
+    // Update Button
+    const infoIcon = document.getElementById('info-icon');
+    const infoName = document.getElementById('info-instrument-name');
+    if (infoIcon) infoIcon.textContent = data.icon;
+    if (infoName) infoName.textContent = inst;
+    
+    // Update Modal
+    const modalIcon = document.getElementById('modal-icon');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    
+    if (modalIcon) modalIcon.textContent = data.icon;
+    if (modalTitle) modalTitle.textContent = 'How to play ' + inst;
+    if (modalDesc) modalDesc.textContent = data.desc;
+};
+
+// Instructions Overlay Logic
+const instrOverlay = document.getElementById('instructions-overlay');
+const openInstrBtn = document.getElementById('open-instructions-btn');
+const closeInstrBtn = document.getElementById('close-instructions-btn');
+
+if (openInstrBtn && closeInstrBtn && instrOverlay) {
+    openInstrBtn.addEventListener('click', () => {
+        instrOverlay.style.display = 'flex';
+        setTimeout(() => { instrOverlay.style.opacity = '1'; }, 10);
+    });
+    
+    closeInstrBtn.addEventListener('click', () => {
+        instrOverlay.style.opacity = '0';
+        setTimeout(() => { instrOverlay.style.display = 'none'; }, 300);
+    });
+}
+
+// How-To-Play Modal Logic
+const howToPlayOverlay = document.getElementById('how-to-play-overlay');
+const infoBtn = document.getElementById('instrument-info-btn');
+const closeHowToBtn = document.getElementById('close-how-to-play-btn');
+
+if (howToPlayOverlay && infoBtn && closeHowToBtn) {
+    infoBtn.addEventListener('click', () => {
+        howToPlayOverlay.style.display = 'flex';
+        setTimeout(() => { howToPlayOverlay.style.opacity = '1'; }, 10);
+    });
+    
+    closeHowToBtn.addEventListener('click', () => {
+        howToPlayOverlay.style.opacity = '0';
+        setTimeout(() => { howToPlayOverlay.style.display = 'none'; }, 300);
+    });
+}
 
 // Setup stops UI interactivity
 document.querySelectorAll('.stop').forEach(stopEl => {
@@ -185,56 +323,178 @@ function playNote(keyChar) {
     const noteGain = audioCtx.createGain();
     const filter = audioCtx.createBiquadFilter();
     
-    // Warm Free-Reed simulation (Bandpass + Lowpass mix usually works well or a very resonant Lowpass)
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(Math.min(freq * 3.5 + 800, 4000), now); // Open up filter for higher notes
-    filter.Q.setValueAtTime(2.5, now); // Add a little bite
+    let oscillators = [];
+    let releaseTime = 0.3;
 
-    let oscMale = null;
-    let oscBass = null;
-    
-    // Male Reed (Base Octave)
-    if (stops.male) {
-        oscMale = audioCtx.createOscillator();
-        oscMale.type = 'sawtooth';
-        oscMale.frequency.setValueAtTime(freq, now);
-        oscMale.detune.setValueAtTime(3, now); // Slight detune for chorus
-        oscMale.connect(filter);
-        oscMale.start();
-    }
-    
-    // Bass Reed (1 Octave Below)
-    if (stops.bass) {
-        oscBass = audioCtx.createOscillator();
-        oscBass.type = 'square'; // Adding a square wave sub makes it very thick
-        oscBass.frequency.setValueAtTime(freq / 2, now);
-        oscBass.detune.setValueAtTime(-3, now);
+    if (currentInstrument === 'harmonium') {
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(freq * 3.5 + 800, 4000), now);
+        filter.Q.setValueAtTime(2.5, now);
+
+        if (stops.male) {
+            let oscMale = audioCtx.createOscillator();
+            oscMale.type = 'sawtooth';
+            oscMale.frequency.setValueAtTime(freq, now);
+            oscMale.detune.setValueAtTime(3, now);
+            oscMale.connect(filter);
+            oscMale.start();
+            oscillators.push(oscMale);
+        }
         
-        // Slight distinct filter for bass reed if needed, but going to same filter is usually fine
-        const bassGain = audioCtx.createGain();
-        bassGain.gain.value = 0.7; // Mix it slightly lower than male
-        oscBass.connect(bassGain);
-        bassGain.connect(filter);
-        oscBass.start();
-    }
-    
-    // If no stops are pulled, don't generate sound! (authentic)
-    if (!stops.male && !stops.bass) {
-        // Technically nothing plays. We'll still process the UI update.
-    } else {
-        // ADSR
-        const attackTime = 0.08;
-        const releaseTime = 0.3;
+        if (stops.bass) {
+            let oscBass = audioCtx.createOscillator();
+            oscBass.type = 'square';
+            oscBass.frequency.setValueAtTime(freq / 2, now);
+            oscBass.detune.setValueAtTime(-3, now);
+            
+            const bassGain = audioCtx.createGain();
+            bassGain.gain.value = 0.7;
+            oscBass.connect(bassGain);
+            bassGain.connect(filter);
+            oscBass.start();
+            oscillators.push(oscBass);
+        }
         
+        if (!stops.male && !stops.bass) {
+            // Nothing plays
+        } else {
+            const attackTime = 0.08;
+            noteGain.gain.setValueAtTime(0, now);
+            noteGain.gain.linearRampToValueAtTime(0.5, now + attackTime);
+            noteGain.gain.setTargetAtTime(0.4, now + attackTime, 0.1);
+            filter.connect(noteGain);
+            noteGain.connect(audioCtx.mainMix);
+        }
+    } else if (currentInstrument === 'piano') {
+        let osc1 = audioCtx.createOscillator();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc1.connect(noteGain);
+        osc1.start();
+        oscillators.push(osc1);
+
+        let osc2 = audioCtx.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        const osc2Gain = audioCtx.createGain();
+        osc2Gain.gain.value = 0.2;
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(noteGain);
+        osc2.start();
+        oscillators.push(osc2);
+
+        releaseTime = 1.0;
         noteGain.gain.setValueAtTime(0, now);
-        noteGain.gain.linearRampToValueAtTime(0.5, now + attackTime);
-        noteGain.gain.setTargetAtTime(0.4, now + attackTime, 0.1); // Sustain level
-        
-        filter.connect(noteGain);
+        noteGain.gain.linearRampToValueAtTime(0.8, now + 0.02);
+        noteGain.gain.exponentialRampToValueAtTime(0.001, now + releaseTime);
         noteGain.connect(audioCtx.mainMix);
+    } else if (currentInstrument === 'casio') {
+         let osc = audioCtx.createOscillator();
+         osc.type = 'square';
+         osc.frequency.setValueAtTime(freq, now);
+         osc.connect(noteGain);
+         osc.start();
+         oscillators.push(osc);
+         
+         releaseTime = 0.2;
+         noteGain.gain.setValueAtTime(0, now);
+         noteGain.gain.linearRampToValueAtTime(0.3, now + 0.05);
+         noteGain.gain.setTargetAtTime(0.3, now + 0.05, 0.1);
+         noteGain.connect(audioCtx.mainMix);
+    } else if (currentInstrument === 'guitar') {
+         let osc = audioCtx.createOscillator();
+         osc.type = 'triangle';
+         osc.frequency.setValueAtTime(freq, now);
+         
+         filter.type = 'lowpass';
+         filter.frequency.setValueAtTime(3000, now);
+         filter.frequency.exponentialRampToValueAtTime(100, now + 1.5);
+         
+         osc.connect(filter);
+         filter.connect(noteGain);
+         osc.start();
+         oscillators.push(osc);
 
-        activeOscillators[key] = { oscMale, oscBass, noteGain, releaseTime };
+         releaseTime = 1.5;
+         noteGain.gain.setValueAtTime(0, now);
+         noteGain.gain.linearRampToValueAtTime(0.6, now + 0.01);
+         noteGain.gain.exponentialRampToValueAtTime(0.001, now + releaseTime);
+         noteGain.connect(audioCtx.mainMix);
+    } else if (currentInstrument === 'sitar') {
+         let osc = audioCtx.createOscillator();
+         osc.type = 'sawtooth';
+         osc.frequency.setValueAtTime(freq, now);
+         
+         let oscDrn = audioCtx.createOscillator();
+         oscDrn.type = 'triangle';
+         oscDrn.frequency.setValueAtTime(freq * 1.5, now);
+         const drnGain = audioCtx.createGain();
+         drnGain.gain.value = 0.3;
+         oscDrn.connect(drnGain);
+         drnGain.connect(filter);
+         oscDrn.start();
+         oscillators.push(oscDrn);
+         
+         filter.type = 'bandpass';
+         filter.frequency.setValueAtTime(freq * 4, now);
+         filter.Q.value = 5;
+         filter.frequency.exponentialRampToValueAtTime(freq, now + 2);
+         
+         osc.connect(filter);
+         filter.connect(noteGain);
+         osc.start();
+         oscillators.push(osc);
+
+         releaseTime = 2.0;
+         noteGain.gain.setValueAtTime(0, now);
+         noteGain.gain.linearRampToValueAtTime(0.4, now + 0.05);
+         noteGain.gain.exponentialRampToValueAtTime(0.001, now + releaseTime);
+         noteGain.connect(audioCtx.mainMix);
+    } else if (currentInstrument === 'violin') {
+         let osc = audioCtx.createOscillator();
+         osc.type = 'sawtooth';
+         osc.frequency.setValueAtTime(freq, now);
+         
+         let lfo = audioCtx.createOscillator();
+         lfo.type = 'sine';
+         lfo.frequency.value = 5;
+         let lfoGain = audioCtx.createGain();
+         lfoGain.gain.value = Math.min(15, freq * 0.02);
+         lfo.connect(lfoGain);
+         lfoGain.connect(osc.frequency);
+         lfo.start();
+         oscillators.push(lfo);
+         
+         filter.type = 'lowpass';
+         filter.frequency.setValueAtTime(freq * 2.5, now);
+         
+         osc.connect(filter);
+         filter.connect(noteGain);
+         osc.start();
+         oscillators.push(osc);
+
+         releaseTime = 0.5;
+         noteGain.gain.setValueAtTime(0, now);
+         noteGain.gain.linearRampToValueAtTime(0.5, now + 0.2);
+         noteGain.connect(audioCtx.mainMix);
+    } else if (currentInstrument === 'tabla') {
+         let osc = audioCtx.createOscillator();
+         osc.type = 'sine';
+         osc.frequency.setValueAtTime(freq, now);
+         osc.frequency.exponentialRampToValueAtTime(freq * 0.5, now + 0.2);
+         
+         osc.connect(noteGain);
+         osc.start();
+         oscillators.push(osc);
+         
+         releaseTime = 0.3;
+         noteGain.gain.setValueAtTime(0, now);
+         noteGain.gain.linearRampToValueAtTime(0.8, now + 0.01);
+         noteGain.gain.exponentialRampToValueAtTime(0.001, now + releaseTime);
+         noteGain.connect(audioCtx.mainMix);
     }
+
+    activeOscillators[key] = { oscillators, noteGain, releaseTime };
 
     // UI Updates
     const keyEl = document.getElementById('key-' + noteInfo.id);
@@ -246,17 +506,28 @@ function stopNote(keyChar) {
     const key = keyChar.toLowerCase();
     if (!activeOscillators[key] && !notesDB[key]) return;
 
-    // Handle audio stop if it was actually playing
     if (activeOscillators[key]) {
-        const { oscMale, oscBass, noteGain, releaseTime } = activeOscillators[key];
+        const { oscillators, noteGain, releaseTime } = activeOscillators[key];
         const now = audioCtx.currentTime;
         
         noteGain.gain.cancelScheduledValues(now);
         noteGain.gain.setValueAtTime(noteGain.gain.value, now);
-        noteGain.gain.exponentialRampToValueAtTime(0.001, now + releaseTime);
-
-        if (oscMale) oscMale.stop(now + releaseTime + 0.1);
-        if (oscBass) oscBass.stop(now + releaseTime + 0.1);
+        
+        if (currentInstrument === 'violin' || currentInstrument === 'harmonium' || currentInstrument === 'casio') {
+             noteGain.gain.exponentialRampToValueAtTime(0.001, now + releaseTime);
+             if (oscillators) {
+                 oscillators.forEach(osc => {
+                     if (osc && osc.stop) osc.stop(now + releaseTime + 0.1);
+                 });
+             }
+        } else {
+             noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1); // mild dampen
+             if (oscillators) {
+                 oscillators.forEach(osc => {
+                     if (osc && osc.stop) osc.stop(now + 0.2);
+                 });
+             }
+        }
 
         delete activeOscillators[key];
     }
